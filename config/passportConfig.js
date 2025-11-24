@@ -17,7 +17,7 @@ module.exports = (passport) => {
                         return done(null, false, { message: " USER NOT FOUND" })
                     }
 
-                    const isMatch = await bcrypt.compare(passport, user.password)
+                    const isMatch = await bcrypt.compare(password, user.password)
                     if (!isMatch) {
                         return done(null, false, { message: "INVALID PASSWORD" })
                     }
