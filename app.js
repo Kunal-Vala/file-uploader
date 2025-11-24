@@ -4,7 +4,6 @@ const session = require('express-session')
 const passport = require('passport')
 const PrismaSessionStore = require("@quixo3/prisma-session-store").PrismaSessionStore;
 const { PrismaClient } = require("@prisma/client");
-const { checkPrime } = require('node:crypto');
 const prisma = new PrismaClient();
 require('dotenv').config()
 require('./config/passportConfig')(passport)
@@ -22,7 +21,9 @@ app.use(express.urlencoded({extended:true}))
 app.set('views', path.join(__dirname, 'views'))
 app.set("view engine", 'ejs')
 
-
+const expressLayouts = require("express-ejs-layouts");
+app.use(expressLayouts);
+app.set("layout", "layout");
 
 
 
@@ -57,10 +58,13 @@ app.use(passport.session());
 
 
 
+const authRoutes = require("./routes/authRoute");
+app.use("/", authRoutes);
+
+
 
 
 
 const port = 3000
-app.get('/', (req, res) => res.send('Hello World!'))
-app.listen(port, () => console.log(`Example app listening on port ${port}!`))
+app.listen(port, () => console.log(`listening on port ${port}!`))
 
