@@ -78,9 +78,39 @@ async function getFileById(req, res) {
   });
 }
 
+async function downloadFile(req, res) {
+  const user = req.user;
+  const fileId = parseInt(req.params.id, 10);
+
+  // Find the file belonging to the current user
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      userId: user.id    
+    }
+  });
+
+  if (!file) {
+    return res.status(404).send('File not found or not accessible');
+  }
+
+  // If file.filepath is a relative path (recommended)
+  const absolutePath = path.resolve(__dirname, '../', file.filepath);
+
+  // Optionally, check if file exists before sending
+  const fs = require('fs');
+  fs.access(absolutePath, fs.constants.F_OK, (err) => {
+    if (err) {
+      return res.status(404).send('File not found on server');
+    }
+    res.download(absolutePath);
+  });
+}
+
 module.exports = {
     postUploadFile,
     getUploadForm,
     getAllFiles,
-    getFileById
+    getFileById,
+    downloadFile
 }
