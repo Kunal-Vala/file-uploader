@@ -61,10 +61,11 @@ app.use(passport.session());
 const authRoutes = require("./routes/authRoute");
 app.use("/", authRoutes);
 
-const uploadRoutes = require('./routes/uploadRoute')
-app.use('/upload',uploadRoutes)
+const uploadRoutes = require('./routes/fileRouter')
+app.use('/files',uploadRoutes)
 
-
+const folderRoutes = require('./routes/folderRoute')
+app.use('/folders',folderRoutes)
 
 const port = 3000
 app.listen(port, () => console.log(`listening on port ${port}!`))
