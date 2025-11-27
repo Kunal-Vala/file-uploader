@@ -13,7 +13,7 @@
         </span>
         <a href="/files/<%= file.id %>" class="text-blue-600 p-2 underline" target="_blank">Open</a>
         <a href="/files/download/<%= file.id %>" class="text-red-600 p-2 underline" target="_blank">Download</a>
-        <a href="/files/delete/<%= file.id %>" class="text-red-600 p-2 underline" target="_blank">Delete</a>
+        <a href="/files/delete/<%= file.id %>" class="text-red-600 p-2 underline" onclick="return confirm('Delete this folder?')" >Delete</a>
       </li>
     <% }) %>
   </ul>
