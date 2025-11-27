@@ -26,11 +26,13 @@
             <span><%= file.filename %></span>
             <div class="p-3">
 
-                <a href="/files/<%= file.id %>" class="px-3 py-1 bg-yellow-600 text-white rounded" target="_blank">Open</a>
+                <a href="/files/<%= file.id %>" class="m-3 p-3 py-2 bg-yellow-600 text-white rounded" target="_blank">Open</a>
                 <a href="/files/download/<%= file.id %>" 
-                    class="px-3 py-1 bg-blue-600 text-white rounded">
+                    class="m-3 p-3 py-2 bg-blue-600 text-white rounded">
                     Download
                 </a>
+                <a href="/files/delete/<%= file.id %>" class="m-3 p-3 py-2 bg-red-600 text-white rounded" onclick="return confirm('Delete this folder?')" >Delete</a>
+
             </div>
         </li>
     <% }) %>
