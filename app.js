@@ -61,7 +61,8 @@ app.use(passport.session());
 const authRoutes = require("./routes/authRoute");
 app.use("/", authRoutes);
 
-
+const uploadRoutes = require('./routes/uploadRoute')
+app.use('/upload',uploadRoutes)
 
 
 
