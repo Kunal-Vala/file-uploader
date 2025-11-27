@@ -46,7 +46,7 @@ async function getFolder(req, res) {
 async function uploadFileToFolder(req, res) {
     await prisma.file.create({
         data: {
-            filename: req.file.filename,
+            filename: req.body.filename || req.file.filename,
             filepath: req.file.path,
             mimetype: req.file.mimetype,
             size: req.file.size,

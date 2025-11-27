@@ -4,7 +4,8 @@
 <h2 class="text-xl font-semibold mb-3">Upload File to this Folder</h2>
 
 <form action="/folders/<%= folder.id %>/upload" method="POST" enctype="multipart/form-data" class="space-y-3">
-    <input type="file" name="myFile" required class="w-full border p-2 rounded" />
+    <input type="file" name="myFile" required class="w-1/3 border p-2 rounded mr-10" />
+    <input type="text" name="filename" id="filename" placeholder="File Name" class="text-xl pl-2 font-mono">
     <button class="px-4 py-2 bg-green-600 text-white rounded">
         Upload File
     </button>
@@ -23,10 +24,14 @@
     <% folder.files.forEach(file => { %>
         <li class="bg-white p-3 shadow rounded flex justify-between items-center">
             <span><%= file.filename %></span>
-            <a href="/files/download/<%= file.id %>" 
-               class="px-3 py-1 bg-blue-600 text-white rounded">
-               Download
-            </a>
+            <div class="p-3">
+
+                <a href="/files/<%= file.id %>" class="px-3 py-1 bg-yellow-600 text-white rounded" target="_blank">Open</a>
+                <a href="/files/download/<%= file.id %>" 
+                    class="px-3 py-1 bg-blue-600 text-white rounded">
+                    Download
+                </a>
+            </div>
         </li>
     <% }) %>
 </ul>
@@ -38,7 +43,7 @@
 
 <form action="/folders/<%= folder.id %>/edit" method="POST" class="flex space-x-3">
     <input type="text" name="name" value="<%= folder.name %>" class="border p-2 rounded">
-    <button class="px-4 py-2 bg-yellow-600 text-white rounded">Update</button>
+    <button class="px-4 py-2 bg-yellow-600 text-white rounded ">Update</button>
 </form>
 
 <hr class="my-8">
