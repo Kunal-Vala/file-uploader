@@ -1,0 +1,52 @@
+<h1 class="text-3xl font-bold mb-6"><%= folder.name %></h1>
+
+<!-- Upload inside folder -->
+<h2 class="text-xl font-semibold mb-3">Upload File to this Folder</h2>
+
+<form action="/folders/<%= folder.id %>/upload" method="POST" enctype="multipart/form-data" class="space-y-3">
+    <input type="file" name="myFile" required class="w-full border p-2 rounded" />
+    <button class="px-4 py-2 bg-green-600 text-white rounded">
+        Upload File
+    </button>
+</form>
+
+<hr class="my-8">
+
+<!-- File list -->
+<h2 class="text-xl font-semibold mb-3">Files in this Folder</h2>
+
+<% if (folder.files.length === 0) { %>
+    <p class="text-gray-500">No files uploaded yet.</p>
+<% } %>
+
+<ul class="space-y-3">
+    <% folder.files.forEach(file => { %>
+        <li class="bg-white p-3 shadow rounded flex justify-between items-center">
+            <span><%= file.filename %></span>
+            <a href="/files/download/<%= file.id %>" 
+               class="px-3 py-1 bg-blue-600 text-white rounded">
+               Download
+            </a>
+        </li>
+    <% }) %>
+</ul>
+
+<hr class="my-8">
+
+<!-- Edit folder name -->
+<h3 class="text-lg font-semibold mb-2">Edit Folder Name</h3>
+
+<form action="/folders/<%= folder.id %>/edit" method="POST" class="flex space-x-3">
+    <input type="text" name="name" value="<%= folder.name %>" class="border p-2 rounded">
+    <button class="px-4 py-2 bg-yellow-600 text-white rounded">Update</button>
+</form>
+
+<hr class="my-8">
+
+<!-- Delete folder -->
+<form action="/folders/<%= folder.id %>/delete" method="POST">
+    <button class="px-4 py-2 bg-red-600 text-white rounded"
+            onclick="return confirm('Delete this folder?')">
+        Delete Folder
+    </button>
+</form>

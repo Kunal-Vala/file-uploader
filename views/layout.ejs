@@ -1,15 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title><%= title || "Auth App" %></title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
 
-    <div class="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
-        <%- body %>
+<head>
+  <meta charset="UTF-8">
+  <title><%= title || "My Drive" %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+  <nav class="bg-blue-600 p-4 text-white">
+    <div class="container mx-auto flex justify-between">
+      <a href="/folders" class="font-bold text-lg">My Drive</a>
+
+      <div class="space-x-4">
+        <a href="/folders" class="hover:underline">Folders</a>
+        <a href="/files" class="hover:underline">Files</a>
+        <a href="/logout" class="hover:underline text-red-200">Logout</a>
+      </div>
     </div>
+  </nav>
+
+  <div class="container mx-auto mt-10">
+    <%- body %>
+  </div>
 
 </body>
+
 </html>

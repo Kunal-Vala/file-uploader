@@ -1,0 +1,17 @@
+<h1 class="text-3xl font-bold mb-6">Your Folders</h1>
+
+<div class="mb-6">
+    <a href="/folders/new" class="px-4 py-2 bg-blue-600 text-white rounded">
+        + Create New Folder
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <% folders.forEach(folder => { %>
+        <a href="/folders/<%= folder.id %>">
+            <div class="bg-white shadow p-4 rounded hover:shadow-lg cursor-pointer">
+                <h2 class="text-xl font-semibold"><%= folder.name %></h2>
+            </div>
+        </a>
+    <% }) %>
+</div>
