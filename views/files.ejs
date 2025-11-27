@@ -2,19 +2,31 @@
 <h1 class="text-2xl font-semibold mb-6 text-center"><%= title %></h1>
 
 <% if (files.length === 0) { %>
-  <p class="text-center text-gray-500">You have not uploaded any files yet.</p>
+<p class="text-center text-gray-500">You have not uploaded any files yet.</p>
 <% } else { %>
-  <ul class="max-w-xl mx-auto space-y-2">
-    <% files.forEach(file => { %>
-      <li class="flex justify-between items-center bg-white p-3 rounded shadow">
-        <span>
-          <strong><%= file.filename %></strong>
-          <span class="text-gray-500 text-xs">(<%= file.size %> bytes, <%= file.mimetype %>)</span>
-        </span>
-        <a href="/files/<%= file.id %>" class="text-blue-600 p-2 underline" target="_blank">Open</a>
-        <a href="/files/download/<%= file.id %>" class="text-red-600 p-2 underline" target="_blank">Download</a>
-        <a href="/files/delete/<%= file.id %>" class="text-red-600 p-2 underline" onclick="return confirm('Delete this folder?')" >Delete</a>
-      </li>
-    <% }) %>
-  </ul>
+<ul class="max-w-xl mx-auto space-y-2">
+  <% files.forEach(file => { %>
+  <li class="flex justify-between items-center bg-white p-3 rounded shadow">
+    <span>
+      <strong><%= file.filename %></strong>
+      <span class="text-gray-500 text-xs">(<%= formatFileSize(file.size) %>)</span>
+    </span>
+    <div class="flex flex-row-reverse">
+
+      <a href="/files/<%= file.id %>" class="text-blue-600 p-2 underline" target="_blank">Open</a>
+      <a href="/files/download/<%= file.id %>" class="text-red-600 p-2 underline" target="_blank">Download</a>
+      <a href="/files/delete/<%= file.id %>" class="text-red-600 p-2 underline" onclick="return confirm('Delete this folder?')">Delete</a>
+    </div>
+  </li>
+  <% }) %>
+</ul>
 <% } %>
+
+
+<%
+  function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  else if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  else return (bytes / (1024*1024)).toFixed(2) + " MB";
+  }  
+%>
