@@ -12,5 +12,6 @@ router.get('/files',ensureAuth,fileController.getAllFiles)
 
 router.get('/files/:id',ensureAuth,fileController.getFileById)
 
+router.get('/files/download/:id',ensureAuth,fileController.downloadFile)
 
 module.exports = router;
