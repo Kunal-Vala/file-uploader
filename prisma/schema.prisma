@@ -20,6 +20,7 @@ model User {
   name     String?
   sessions Session[]
   files    File[]
+  folders  Folder[]
 }
 
 model Session {
@@ -37,7 +38,18 @@ model File {
   filepath   String
   mimetype   String
   size       Int
-  uploadedAt DateTime @default(now())
   userId     Int
   user       User     @relation(fields: [userId], references: [id])
+  folderId   Int?
+  folder     Folder?  @relation(fields: [folderId], references: [id])
+  uploadedAt DateTime @default(now())
+}
+
+model Folder {
+  id        Int      @id @default(autoincrement())
+  name      String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  files     File[]
+  createdAt DateTime @default(now())
 }
