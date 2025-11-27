@@ -21,7 +21,7 @@ router.get("/register", authController.register)
 router.get("/login",authController.getLogin)
 
 // Register
-router.post("/register", authController.registerUser);
+router.post("/register",authController.validateUser, authController.registerUser);
 
 // Login
 router.post("/login", authController.loginUser);
