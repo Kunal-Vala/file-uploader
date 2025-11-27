@@ -1,0 +1,18 @@
+<!-- filepath: e:\Study\Web Dev\TOP\repos\file-uploader\views\files.ejs -->
+<h1 class="text-2xl font-semibold mb-6 text-center"><%= title %></h1>
+
+<% if (files.length === 0) { %>
+  <p class="text-center text-gray-500">You have not uploaded any files yet.</p>
+<% } else { %>
+  <ul class="max-w-xl mx-auto space-y-2">
+    <% files.forEach(file => { %>
+      <li class="flex justify-between items-center bg-white p-3 rounded shadow">
+        <span>
+          <strong><%= file.filename %></strong>
+          <span class="text-gray-500 text-xs">(<%= file.size %> bytes, <%= file.mimetype %>)</span>
+        </span>
+        <a href="/upload/files/<%= file.id %>" class="text-blue-600 underline" target="_blank">Open</a>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
