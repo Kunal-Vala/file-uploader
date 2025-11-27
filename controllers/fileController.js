@@ -3,20 +3,20 @@ const prisma = new PrismaClient();
 const path = require('path');
 
 async function postUploadFile(req, res) {
-    const file = req.file
-    console.log(file);
+  const file = req.file
+  console.log(file);
 
-    await prisma.file.create({
-        data: {
-            filename: file.originalname,
-            filepath: file.path,
-            mimetype: file.mimetype,
-            size: file.size,
-            userId: req.user.id
-        }
-    })
+  await prisma.file.create({
+    data: {
+      filename: file.originalname,
+      filepath: file.path,
+      mimetype: file.mimetype,
+      size: file.size,
+      userId: req.user.id
+    }
+  })
 
-    res.send(`
+  res.send(`
     <html>
       <head>
         <meta http-equiv="refresh" content="5;url=/dashboard" />
@@ -30,22 +30,22 @@ async function postUploadFile(req, res) {
 }
 
 function getUploadForm(req, res) {
-    res.render("uploadForm", { title: "Upload File", user: req.user || null });
+  res.render("uploadForm", { title: "Upload File", user: req.user || null });
 
 }
 
 async function getAllFiles(req, res) {
-    const user = req.user;
-    const files = await prisma.file.findMany({
-        where: { userId: user.id },
-        orderBy: { uploadedAt: 'desc' }
-    });
+  const user = req.user;
+  const files = await prisma.file.findMany({
+    where: { userId: user.id },
+    orderBy: { uploadedAt: 'desc' }
+  });
 
-    res.render('files', {
-        title: "Your Uploaded Files",
-        user,
-        files
-    });
+  res.render('files', {
+    title: "Your Uploaded Files",
+    user,
+    files
+  });
 }
 
 
@@ -57,7 +57,7 @@ async function getFileById(req, res) {
   const file = await prisma.file.findFirst({
     where: {
       id: fileId,
-      userId: user.id    
+      userId: user.id
     }
   });
 
@@ -86,7 +86,7 @@ async function downloadFile(req, res) {
   const file = await prisma.file.findFirst({
     where: {
       id: fileId,
-      userId: user.id    
+      userId: user.id
     }
   });
 
@@ -107,10 +107,49 @@ async function downloadFile(req, res) {
   });
 }
 
+async function deleteFile(req, res) {
+  const user = req.user;
+  const fileId = Number(req.params.id);
+
+  // Check if the file belongs to the current user
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      userId: user.id
+    }
+  });
+
+  if (!file) {
+    return res.status(404).send('File not found or not accessible');
+  }
+
+  try {
+    // Optionally delete the file from disk
+    const fs = require('fs');
+    const absolutePath = path.resolve(__dirname, '../', file.filepath);
+    fs.unlink(absolutePath, (err) => {
+      if (err) {
+        console.warn('File not found on disk, skipping delete:', err.message);
+      }
+    });
+
+    await prisma.file.delete({
+      where: { id: fileId }
+    });
+
+    // Redirect to the files list (adjust path if needed)
+    res.redirect('/files');
+  } catch (error) {
+    console.error('Error deleting file:', error);
+    res.status(500).send('An error occurred while deleting the file.');
+  }
+}
+
 module.exports = {
-    postUploadFile,
-    getUploadForm,
-    getAllFiles,
-    getFileById,
-    downloadFile
+  postUploadFile,
+  getUploadForm,
+  getAllFiles,
+  getFileById,
+  downloadFile,
+  deleteFile
 }

@@ -4,14 +4,16 @@ const upload = require("../config/multerConfig");
 const { ensureAuth } = require('../middleware/auth');
 const fileController = require('../controllers/fileController')
 
-router.get("/", ensureAuth, fileController.getUploadForm)
+router.get("/upload", ensureAuth, fileController.getUploadForm)
 
-router.post("/", upload.single("myFile"), fileController.postUploadFile)
+router.post("/upload", upload.single("myFile"), fileController.postUploadFile)
 
-router.get('/files',ensureAuth,fileController.getAllFiles)
+router.get('/',ensureAuth,fileController.getAllFiles)
 
-router.get('/files/:id',ensureAuth,fileController.getFileById)
+router.get('/:id',ensureAuth,fileController.getFileById)
 
-router.get('/files/download/:id',ensureAuth,fileController.downloadFile)
+router.get('/download/:id',ensureAuth,fileController.downloadFile)
+
+router.get('/delete/:id',ensureAuth,fileController.deleteFile)
 
 module.exports = router;
