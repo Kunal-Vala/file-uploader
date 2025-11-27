@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const path = require('path');
 
 async function postUploadFile(req, res) {
     const file = req.file
@@ -33,7 +34,53 @@ function getUploadForm(req, res) {
 
 }
 
+async function getAllFiles(req, res) {
+    const user = req.user;
+    const files = await prisma.file.findMany({
+        where: { userId: user.id },
+        orderBy: { uploadedAt: 'desc' }
+    });
+
+    res.render('files', {
+        title: "Your Uploaded Files",
+        user,
+        files
+    });
+}
+
+
+async function getFileById(req, res) {
+  const user = req.user;
+  const fileId = parseInt(req.params.id, 10);
+
+  // Find the file belonging to the current user
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      userId: user.id    
+    }
+  });
+
+  if (!file) {
+    return res.status(404).send('File not found or not accessible');
+  }
+
+  // If file.filepath is a relative path (recommended)
+  const absolutePath = path.resolve(__dirname, '../', file.filepath);
+
+  // Optionally, check if file exists before sending
+  const fs = require('fs');
+  fs.access(absolutePath, fs.constants.F_OK, (err) => {
+    if (err) {
+      return res.status(404).send('File not found on server');
+    }
+    res.sendFile(absolutePath);
+  });
+}
+
 module.exports = {
     postUploadFile,
-    getUploadForm
+    getUploadForm,
+    getAllFiles,
+    getFileById
 }
