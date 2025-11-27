@@ -137,8 +137,9 @@ async function deleteFile(req, res) {
       where: { id: fileId }
     });
 
-    // Redirect to the files list (adjust path if needed)
-    res.redirect('/files');
+    // Redirect to the files list (adjust path if needed) 
+    const previousPath = req.get("Referer");
+    res.redirect(previousPath);
   } catch (error) {
     console.error('Error deleting file:', error);
     res.status(500).send('An error occurred while deleting the file.');
