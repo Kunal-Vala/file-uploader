@@ -35,7 +35,8 @@ model Session {
 model File {
   id         Int      @id @default(autoincrement())
   filename   String
-  filepath   String
+  url        String
+  publicId   String?
   mimetype   String
   size       Int
   userId     Int
