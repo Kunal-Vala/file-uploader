@@ -1,32 +1,24 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const path = require('path');
+const { cloudinary } = require("../config/cloudinaryConfig");
 
 async function postUploadFile(req, res) {
   const file = req.file
-  console.log(file);
+  // console.log("Cloudinary File Object:", file);
+  console.log("Cloudinary File Object FULL:", JSON.stringify(file, null, 2));
+
 
   await prisma.file.create({
     data: {
       filename: file.originalname,
-      filepath: file.path,
+      url: file.path,
+      publicId: file.filename,
       mimetype: file.mimetype,
       size: file.size,
       userId: req.user.id
     }
   })
-
-  res.send(`
-    <html>
-      <head>
-        <meta http-equiv="refresh" content="5;url=/dashboard" />
-      </head>
-      <body>
-        <h2>File uploaded successfully!</h2>
-        <p>You will be redirected to the dashboard in 5 seconds.</p>
-      </body>
-    </html>
-`);
 }
 
 function getUploadForm(req, res) {
@@ -65,17 +57,7 @@ async function getFileById(req, res) {
     return res.status(404).send('File not found or not accessible');
   }
 
-  // If file.filepath is a relative path (recommended)
-  const absolutePath = path.resolve(__dirname, '../', file.filepath);
-
-  // Optionally, check if file exists before sending
-  const fs = require('fs');
-  fs.access(absolutePath, fs.constants.F_OK, (err) => {
-    if (err) {
-      return res.status(404).send('File not found on server');
-    }
-    res.sendFile(absolutePath);
-  });
+  res.redirect(file.url);
 }
 
 async function downloadFile(req, res) {
@@ -92,19 +74,13 @@ async function downloadFile(req, res) {
 
   if (!file) {
     return res.status(404).send('File not found or not accessible');
-  }
+  } 
 
-  // If file.filepath is a relative path (recommended)
-  const absolutePath = path.resolve(__dirname, '../', file.filepath);
+  const downloadUrl = file.url.replace("/upload/", "/upload/fl_attachment/");
 
-  // Optionally, check if file exists before sending
-  const fs = require('fs');
-  fs.access(absolutePath, fs.constants.F_OK, (err) => {
-    if (err) {
-      return res.status(404).send('File not found on server');
-    }
-    res.download(absolutePath);
-  });
+  res.redirect(downloadUrl);
+
+
 }
 
 async function deleteFile(req, res) {
@@ -124,14 +100,17 @@ async function deleteFile(req, res) {
   }
 
   try {
-    // Optionally delete the file from disk
-    const fs = require('fs');
-    const absolutePath = path.resolve(__dirname, '../', file.filepath);
-    fs.unlink(absolutePath, (err) => {
-      if (err) {
-        console.warn('File not found on disk, skipping delete:', err.message);
-      }
-    });
+    let resourceType = "image";
+
+    if (file.mimetype.startsWith("video")) {
+      resourceType = "video";
+    } else if (!file.mimetype.startsWith("image")) {
+      resourceType = "raw";
+    }
+
+    await cloudinary.uploader.destroy(file.publicId, {
+      resource_type: resourceType
+    })
 
     await prisma.file.delete({
       where: { id: fileId }
@@ -140,6 +119,7 @@ async function deleteFile(req, res) {
     // Redirect to the files list (adjust path if needed) 
     const previousPath = req.get("Referer");
     res.redirect(previousPath);
+
   } catch (error) {
     console.error('Error deleting file:', error);
     res.status(500).send('An error occurred while deleting the file.');

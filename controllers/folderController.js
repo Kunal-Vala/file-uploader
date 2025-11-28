@@ -44,13 +44,18 @@ async function getFolder(req, res) {
 }
 
 async function uploadFileToFolder(req, res) {
+    const file = req.file
+    console.log("Cloudinary File Object FULL:", JSON.stringify(file, null, 2));
+
+
     await prisma.file.create({
         data: {
-            filename: req.body.filename || req.file.filename,
-            filepath: req.file.path,
-            mimetype: req.file.mimetype,
-            size: req.file.size,
-            userId : req.user.id,
+            filename: req.body.filename || file.originalname,
+            url: file.path,
+            publicId: file.filename,
+            mimetype: file.mimetype,
+            size: file.size,
+            userId: req.user.id,
             folderId: Number(req.params.id)
         }
     });
