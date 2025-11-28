@@ -62,26 +62,37 @@ async function getFileById(req, res) {
 
 async function downloadFile(req, res) {
   const user = req.user;
-  const fileId = parseInt(req.params.id, 10);
+  const fileId = Number(req.params.id);
 
-  // Find the file belonging to the current user
   const file = await prisma.file.findFirst({
-    where: {
-      id: fileId,
-      userId: user.id
-    }
+    where: { id: fileId, userId: user.id }
   });
 
-  if (!file) {
-    return res.status(404).send('File not found or not accessible');
-  } 
+  if (!file) return res.status(404).send("File not found");
 
-  const downloadUrl = file.url.replace("/upload/", "/upload/fl_attachment/");
+  const originalName = file.filename; // example: "MyZip.zip"
+  const url = file.url;
 
-  res.redirect(downloadUrl);
+  // Split URL into parts
+  const parts = url.split("/");
 
+  // Find version index (starts with "v")
+  const versionIndex = parts.findIndex((p) => p.startsWith("v"));
 
+  // Insert forced attachment BEFORE version number
+  parts.splice(
+    versionIndex,
+    0,
+    `fl_attachment:${encodeURIComponent(originalName)}`
+  );
+
+  const fixedUrl = parts.join("/");
+
+  console.log("DOWNLOAD URL ->", fixedUrl);
+
+  res.redirect(fixedUrl);
 }
+
 
 async function deleteFile(req, res) {
   const user = req.user;
